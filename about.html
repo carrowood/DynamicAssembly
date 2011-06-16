@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" >
+<head>
+    <title>Dynamic Assemblies</title>
+</head>
+<body>
+
+    <h1>
+        About Dynamic Assemblies</h1>
+    <h2>
+        Introduction</h2>
+    <p>
+        This solution represents a method to dynamically load assemblies 
+        into a single AppDomain at runtime with 
+        very minimal extra coding.&nbsp; This has been used several times in the past to 
+        implement several similar peices of code that might change rapidly (or where new 
+        implementations were expected) but there was no desire to modify and test the 
+        calling code.&nbsp;
+    </p>
+    <h3>
+        A High Level Example Usage Scenario</h3>
+    <p>
+        Consider this example:&nbsp; A webservice calls out to several external vendors 
+        to retrieve data and aggregate it.&nbsp; It is expected that new vendors will be 
+        added every quarter for the next couple of years.&nbsp; This mechanism allows us 
+        to implement each vendor in a seperate assembly by deriving a class from the 
+        DynamicAssemblyBase class.&nbsp; It is also necessary to add the 
+        DynamicAssemblyAttribute to the assembly to give it a unique name.&nbsp; Once 
+        implemeted, the assembly can simply be dropped into the folder and the 
+        webservice now supports a new vendor.&nbsp; They are loaded by a simple call to 
+        the static method DynamicAssemblyLoader.Load(pathName, lookRecursively).</p>
+    <h3>
+        Extending DynamicAssemblies</h3>
+    <p>
+        Note that there is no &quot;Process&quot; method or any similar interface.&nbsp; This is 
+        an intentional attempt to keep the solution generic so that it can be used in 
+        multiple scenarios.&nbsp; It is expected that when one uses this solution they 
+        would define the needed interfaces in a class (or abstract methods in a base 
+        class) which in turn derives from the DynamicAssemblyBase.&nbsp; To continue the 
+        example above, an abstract DynamicVendorBase might be defined that derives from 
+        the DynamicAssembly class.</p>
+    <h3>
+        Configuration</h3>
+    <p>
+        A configuaration file may be created for each dynamically loaded assembly.&nbsp; 
+        Currently, only the appSetting section of key/value pair are automatically 
+        handled. They are loaded into memory when the DynamicAssembly is initialized and 
+        available through the DynamicAssembly.AppSettings property which returns a 
+        Dictionary<string, string>&lt;string,string&gt; representing the key value pairs.</p>
+    <h3>
+        Reloading DynamicAssemblies</h3>
+    <p>
+        By calling the method DynamicAssemblyLoader.Load(pathName, lookRecursively) more 
+        than once we can simlate &quot;reloading&quot; the assemblies.&nbsp; However, full 
+        &quot;reload&quot; functionality is not acheived.&nbsp; There are a few things to 
+        consider:</p>
+    <ol>
+        <li>The configuration file is indeed read again and new settings will now be stored 
+            in memory</li>
+        <li>Since this is all under one appdomain the DynamicAssemblies in the existing 
+            dictionary are not unloaded.&nbsp; Rather a new copy of each are loaded into a 
+            new dictionary and the reference to the dictionary is changed.</li>
+        <li>Any process using code in a DynamicAssembly when it is being reloaded will 
+            complete using the original DynamicAssembly and configuration. Any future 
+            process will get the new dictionary continaing the newly loaded assembly and 
+            configuration.</li>
+        <li>New assemblies can be added to the directory and loaded without stopping the 
+            process.&nbsp; However, adding updated assemblies or the removal of assemblies 
+            requires that the calling process be stopped and restarted.</li>
+    </ol>
+    <h3>
+        Dependencies</h3>
+    <p>
+        This code is only dependant on the log4net logging package and of course .Net.</p>
+
+</body>
+</html>
