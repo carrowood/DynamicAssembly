@@ -9,7 +9,6 @@ namespace DynamicAssembly
     public static class DynamicAssemblyLoader
     {
         private static log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-        private static Dictionary<string, DynamicAssemblyBase> _loadedAssemblies = new Dictionary<string, DynamicAssemblyBase>();
         private static object _lockObject = new object();
 
         public static Dictionary<string, DynamicAssemblyBase> Load(string assemblyPath, bool recursive)
@@ -22,19 +21,19 @@ namespace DynamicAssembly
 #endif
             #endregion #region Production Debug Warning
 
+            Dictionary<string, DynamicAssemblyBase> loadedAssemblies = new Dictionary<string, DynamicAssemblyBase>();
             lock (_lockObject)
             {
-                _loadedAssemblies = new Dictionary<string, DynamicAssemblyBase>();
                 // load all DLL's that inherit Assembly into an arraylist
                 ArrayList foundAssemblyTypes = FindAssembliesInDirectory(assemblyPath, recursive);
 
                 foreach (DynamicAssemblyBase Assembly in foundAssemblyTypes)
                 {
-                    _loadedAssemblies.Add(Assembly.Name, Assembly);
+                    loadedAssemblies.Add(Assembly.Name, Assembly);
                     _log.Info("Successfully loaded the \" " + Assembly.Name + "\" Assembly in assembly " + Assembly.GetType().AssemblyQualifiedName + ".");
                 }
             }
-            return _loadedAssemblies;
+            return loadedAssemblies;
         }
 
         private static ArrayList FindAssembliesInDirectory(string path, bool recursive)
