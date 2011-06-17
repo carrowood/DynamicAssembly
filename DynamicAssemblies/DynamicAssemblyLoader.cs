@@ -24,7 +24,7 @@ namespace DynamicAssembly
             Dictionary<string, DynamicAssembly> loadedAssemblies = new Dictionary<string, DynamicAssembly>();
             lock (_lockObject)
             {
-                // load all DLL's that inherit Assembly into an arraylist
+                // load all DLL's that inherit from DynamicAssembly into an arraylist
                 ArrayList foundAssemblyTypes = FindAssembliesInDirectory(assemblyPath, recursive);
 
                 foreach (DynamicAssembly dynamicAssembly in foundAssemblyTypes)
@@ -33,12 +33,22 @@ namespace DynamicAssembly
                     _log.Info("Successfully loaded the \"" + dynamicAssembly.Name + "\" Assembly in assembly " + dynamicAssembly.GetType().AssemblyQualifiedName + ".");
                     dynamicAssembly.Init();
                 }
+
+                if (loadedAssemblies.Count > 0)
+                {
+                    _log.Info("Successfully loaded " + loadedAssemblies.Count + "\" Dynamic Assemblies");
+                }
+                else
+                {
+                    _log.Error("No Dynamic Assemblies were found!");
+                }
             }
             return loadedAssemblies;
         }
 
         private static ArrayList FindAssembliesInDirectory(string path, bool recursive)
         {
+            _log.Debug("Looking for Dynamic Assemblies in " + path);
             ArrayList Assemblies = new ArrayList();
             if (!Directory.Exists(path))
             {
@@ -51,11 +61,16 @@ namespace DynamicAssembly
 
             string[] files = Directory.GetFiles(path, "*.dll", searchOption);
 
+            _log.Debug("DLL's found: " + files.Length);
             foreach (string file in files)
             {
                 if (file != Assembly.GetExecutingAssembly().Location)
                 {
                     TryLoadingAssembly(file, Assemblies);
+                }
+                else
+                {
+                    _log.Debug("Skipping " + file);
                 }
             }
             return Assemblies;
@@ -70,55 +85,56 @@ namespace DynamicAssembly
                 bool foundDynamicAssemblyBaseClass = false;
 
                 foreach (Type typeInAssembly in asm.GetTypes())
-                {                        
-                        if (typeInAssembly.BaseType.Equals(typeof(DynamicAssembly)))
+                {
+                    if (typeInAssembly.BaseType.Equals(typeof(DynamicAssembly)))
+                    {
+
+                        if (!foundDynamicAssemblyBaseClass)
                         {
+                            foundDynamicAssemblyBaseClass = true;
+                            DynamicAssembly dynamicAssembly = (DynamicAssembly)Activator.CreateInstance(typeInAssembly);
 
-                            if (!foundDynamicAssemblyBaseClass)
+                            // Now, let's make sure they have the DynamicAssemblyAttribute 
+                            // get the custom attributes for this type
+                            System.Reflection.MemberInfo info = dynamicAssembly.GetType();
+                            object[] customAttributes = info.GetCustomAttributes(true);
+
+                            bool attributeExists = false;
+                            // Loop through each attribute looking for a DynamicAssemblyAttribute
+                            for (int i = 0; i < customAttributes.Length; i++)
                             {
-                                foundDynamicAssemblyBaseClass = true;
-                                DynamicAssembly dynamicAssembly = (DynamicAssembly)Activator.CreateInstance(typeInAssembly);
-
-                                // Now, let's make sure they have the DynamicAssemblyAttribute 
-                                // get the custom attributes for this type
-                                System.Reflection.MemberInfo info = dynamicAssembly.GetType();
-                                object[] customAttributes = info.GetCustomAttributes(true);
-
-                                bool attributeExists = false;
-                                // Loop through each attribute looking for a DynamicAssemblyAttribute
-                                for (int i = 0; i < customAttributes.Length; i++)
+                                DynamicAssemblyAttribute processAttributes = info.GetCustomAttributes(true).GetValue(i) as DynamicAssemblyAttribute;
+                                if (processAttributes != null)
                                 {
-                                    DynamicAssemblyAttribute processAttributes = info.GetCustomAttributes(true).GetValue(i) as DynamicAssemblyAttribute;
-                                    if (processAttributes != null)
-                                    {
-                                        _log.Debug("Found Dynamic Assembly at " + asm.Location);
-                                        dynamicAssembly.Name = processAttributes.AssemblyName;
-                                        dynamicAssembly.Assembly = asm;
-                                        Assemblies.Add(dynamicAssembly);
-                                        attributeExists = true;
-                                        count++;
-                                        break;
-                                    }
-                                }
-
-                                if (!attributeExists)
-                                {
-                                    _log.Warn("Invalid DLL. Type: " + typeInAssembly.Name + " in assembly " + typeInAssembly.FullName + " does not have the expected attributes.  Please notify the development team.");
+                                    _log.Debug("Found Dynamic Assembly at " + asm.Location);
+                                    dynamicAssembly.Name = processAttributes.AssemblyName;
+                                    dynamicAssembly.Assembly = asm;
+                                    Assemblies.Add(dynamicAssembly);
+                                    attributeExists = true;
+                                    count++;
+                                    break;
                                 }
                             }
-                            else
+
+                            if (!attributeExists)
                             {
-                                //Because:
-                                //1) How does the config file work?  We would need an appsettings section for each Assembly?
-                                //2) It defeats the purpose. 
-                                //Also, the loading order appears non-deterministic sowe don't know if the correct one was found.
-                                _log.Warn("Multiple types deriving from DynamicAssembly were found in this assembly.  This is not supported.  Only one has been loaded from asm: " + path + ".  Please notify the development team.");
+                                _log.Warn("Invalid DLL. Type: " + typeInAssembly.Name + " in assembly " + typeInAssembly.FullName + " does not have the expected attributes.  Please notify the development team.");
                             }
                         }
-                    
+                        else
+                        {
+                            //Because:
+                            //1) How does the config file work?  We would need an appsettings section for each Assembly?
+                            //2) It defeats the purpose. 
+                            //Also, the loading order appears non-deterministic sowe don't know if the correct one was found.
+                            _log.Warn("Multiple types deriving from DynamicAssembly were found in this assembly.  This is not supported.  Only one has been loaded from asm: " + path + ".  Please notify the development team.");
+                        }
+                    }
+
+                    if (!foundDynamicAssemblyBaseClass) _log.Debug("Skipping; Not a Dynamic Assembly:  " + path);
                 }
             }
-             catch (Exception e)
+            catch (Exception e)
             {
                 if (e.GetType() == typeof(ReflectionTypeLoadException))
                 {
