@@ -11,7 +11,7 @@ namespace DynamicAssembly
         private static log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private static object _lockObject = new object();
 
-        public static Dictionary<string, DynamicAssemblyBase> Load(string assemblyPath, bool recursive)
+        public static Dictionary<string, DynamicAssembly> Load(string assemblyPath, bool recursive)
         {
             #region Production Debug Warning
             // This will give a false positive if the "Define DEBUG Constant" 
@@ -21,16 +21,16 @@ namespace DynamicAssembly
 #endif
             #endregion #region Production Debug Warning
 
-            Dictionary<string, DynamicAssemblyBase> loadedAssemblies = new Dictionary<string, DynamicAssemblyBase>();
+            Dictionary<string, DynamicAssembly> loadedAssemblies = new Dictionary<string, DynamicAssembly>();
             lock (_lockObject)
             {
                 // load all DLL's that inherit Assembly into an arraylist
                 ArrayList foundAssemblyTypes = FindAssembliesInDirectory(assemblyPath, recursive);
 
-                foreach (DynamicAssemblyBase Assembly in foundAssemblyTypes)
+                foreach (DynamicAssembly Assembly in foundAssemblyTypes)
                 {
                     loadedAssemblies.Add(Assembly.Name, Assembly);
-                    _log.Info("Successfully loaded the \" " + Assembly.Name + "\" Assembly in assembly " + Assembly.GetType().AssemblyQualifiedName + ".");
+                    _log.Info("Successfully loaded the \"" + Assembly.Name + "\" Assembly in assembly " + Assembly.GetType().AssemblyQualifiedName + ".");
                 }
             }
             return loadedAssemblies;
@@ -80,16 +80,16 @@ namespace DynamicAssembly
 
                 foreach (Type typeInAssembly in asm.GetTypes())
                 {                        
-                        if (typeInAssembly.BaseType.Equals(typeof(DynamicAssemblyBase)))
+                        if (typeInAssembly.BaseType.Equals(typeof(DynamicAssembly)))
                         {
                             if (!foundAssembly)
                             {
                                 foundAssembly = true;
-                                DynamicAssemblyBase Assembly = (DynamicAssemblyBase)Activator.CreateInstance(typeInAssembly);
+                                DynamicAssembly dynamicAssembly = (DynamicAssembly)Activator.CreateInstance(typeInAssembly);
 
                                 // Now, let's make sure they have the DynamicAssemblyAttribute 
                                 // get the custom attributes for this type
-                                System.Reflection.MemberInfo info = Assembly.GetType();
+                                System.Reflection.MemberInfo info = dynamicAssembly.GetType();
                                 object[] customAttributes = info.GetCustomAttributes(true);
 
                                 bool attributeExists = false;
@@ -99,9 +99,9 @@ namespace DynamicAssembly
                                     DynamicAssemblyAttribute processAttributes = info.GetCustomAttributes(true).GetValue(i) as DynamicAssemblyAttribute;
                                     if (processAttributes != null)
                                     {
-                                        Assembly.Name = processAttributes.AssemblyName;
-                                        Assembly.FullPath = path;
-                                        Assemblies.Add(Assembly);
+                                        dynamicAssembly.Name = processAttributes.AssemblyName;
+                                        dynamicAssembly.Assembly = asm;
+                                        Assemblies.Add(dynamicAssembly);
                                         attributeExists = true;
                                         count++;
                                         break;
@@ -119,7 +119,7 @@ namespace DynamicAssembly
                                 //1) How does the config file work?  We would need an appsettings section for each Assembly?
                                 //2) It defeats the purpose. 
                                 //Also, the loading order appears non-deterministic sowe don't know if the correct one was found.
-                                _log.Warn("Multiple types deriving from DynamicAssemblyBase were found in this assembly.  This is not supported.  Only one has been loaded from asm: " + path + ".  Please notify the development team.");
+                                _log.Warn("Multiple types deriving from DynamicAssembly were found in this assembly.  This is not supported.  Only one has been loaded from asm: " + path + ".  Please notify the development team.");
                             }
                         }
                     

@@ -8,8 +8,8 @@
     <ProjectGuid>{B1A17657-11E0-463E-BC6B-6C61930AFC13}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>DynamicProcessor</RootNamespace>
-    <AssemblyName>DynamicProcessor</AssemblyName>
+    <RootNamespace>DynamicAssembly</RootNamespace>
+    <AssemblyName>DynamicAssembly</AssemblyName>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
   </PropertyGroup>
@@ -41,7 +41,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppSettingsManager.cs" />
-    <Compile Include="DynamicAssemblyBase.cs" />
+    <Compile Include="DynamicAssembly.cs" />
     <Compile Include="DynamicAssemblyAttribute.cs" />
     <Compile Include="DynamicAssemblyLoader.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

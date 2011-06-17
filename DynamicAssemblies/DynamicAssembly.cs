@@ -5,16 +5,18 @@ using System.Reflection;
 
 namespace DynamicAssembly
 {
-    public abstract class DynamicAssemblyBase
+    public abstract class DynamicAssembly
     {
         private static log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private string _name = string.Empty;
         private string _path = string.Empty;
 
         private Dictionary<string, string> _appSettings = new Dictionary<string, string>();
+        private Assembly _assembly = null;
+
         private bool _initialized = false;
 
-        public string Name
+        public virtual string Name
         {
             get
             {
@@ -33,19 +35,19 @@ namespace DynamicAssembly
             }
         }
 
-        public string FullPath
+        public Assembly Assembly
         {
             get
             {
-                return _path;
+                return _assembly;  //this should be whatever is ineriting from this
             }
             internal set
             {
-                _path = value;
+                _assembly = value;
             }
         }
 
-        public Dictionary<string, string> AppSettings
+        public virtual Dictionary<string, string> AppSettings
         {
             get
             {
@@ -56,8 +58,9 @@ namespace DynamicAssembly
 
         private void Init()
         {
-            string configPath = this.FullPath + ".config";
+            string configPath = this.Assembly.Location + ".config";
             _appSettings = AppSettingsManager.Load(configPath);
         }
     }
 }
+  
