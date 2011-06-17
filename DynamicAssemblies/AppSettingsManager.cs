@@ -37,13 +37,14 @@ namespace DynamicAssembly
             else if (xnList.Count == 1)
             {
                 ReadAppsettingsNodeFromConfiguration(appSettings, dictionarySectionHandler, xnList[0]);
+                _log.Info("Successfully loaded config file: \"" + configPath + "\".");
             }
             else
             {
                 _log.Warn("There is no \"appSettings\" section in the config file for this Assembly: \"" + configPath + "\".");
             }
             return appSettings;
-        }
+        }  
 
         private static void ReadAppsettingsNodeFromConfiguration(Dictionary<string, string> appSettings, DictionarySectionHandler dictionarySectionHandler, XmlNode node)
         {

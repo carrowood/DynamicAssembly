@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using DynamicAssembly;
+using DA=DynamicAssembly;
 
 namespace TestAssemblies.TestAssemblyAlpha
 {
-    [DynamicAssemblyAttribute("TestAssemblyAlpha")]
+    [DA.DynamicAssemblyAttribute("TestAssemblyAlpha")]
 
-    public class TestAssemblyAlpha : DynamicAssemblyBase
+    public class TestAssemblyAlpha : DA.DynamicAssembly
     {
     }
 }

@@ -41,7 +41,7 @@ namespace DynamicAssembly
             ArrayList Assemblies = new ArrayList();
             if (!Directory.Exists(path))
             {
-                _log.Error("Error loading Dynamic Assemblies.  The specified path does not exist: " + path);
+                _log.Error("Error loading Dynamic Assembly.  The specified path does not exist: " + path);
                 return Assemblies;
             }
 
@@ -57,16 +57,6 @@ namespace DynamicAssembly
                     TryLoadingAssembly(file, Assemblies);
                 }
             }
-
-            if (Assemblies.Count < 1)
-            {
-                _log.Warn("No Dynamic Assemblies found in " + path);
-            }
-            else
-            {
-                _log.Info("Found " + Assemblies.Count + " Dynamic Assembly(s)");
-            }
-
             return Assemblies;
         }
 
@@ -124,7 +114,7 @@ namespace DynamicAssembly
                         }
                     
                 }
-                _log.Info("Found " + count + " Dynamic Assemblies embedded in " + asm.Location);
+                _log.Debug("Found Dynamic Assembly at " + asm.Location);
             }
              catch (Exception e)
             {
@@ -136,13 +126,13 @@ namespace DynamicAssembly
                     {
                         if (loadException != null)
                         {
-                            _log.Error("ReflectionTypeLoadException: Error in trying to load Dynamic Assemblies from " + path, loadException);
+                            _log.Error("ReflectionTypeLoadException: Error in trying to load Dynamic Assembly from " + path, loadException);
                         }
                     }
                 }
                 else
                 {
-                    _log.Error("Error in trying to load Dynamic Assemblies from " + path, e);
+                    _log.Error("Error in trying to load Dynamic Assembly from " + path, e);
                 }
             }
         }

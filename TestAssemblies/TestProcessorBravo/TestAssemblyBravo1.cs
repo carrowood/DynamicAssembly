@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using DynamicAssembly;
+using DA=DynamicAssembly;
 
 namespace TestAssemblies.TestAssemblyBravo
 {
-    [DynamicAssemblyAttribute("TestAssemblyBravo1")]
-    public class TestAssemblyBravo1 : DynamicAssemblyBase
+    [DA.DynamicAssemblyAttribute("TestAssemblyBravo1")]
+    public class TestAssemblyBravo1 : DA.DynamicAssembly
     {
     }
 }

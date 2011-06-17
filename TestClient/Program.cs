@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.IO;
-using DynamicAssembly;
+using DA=DynamicAssembly;
 
 namespace TestClient
 {
@@ -28,10 +28,10 @@ namespace TestClient
 
         private static void LoadAssemblies(DirectoryInfo dir)
         {
-            Dictionary<string, DynamicAssemblyBase> assemblies = DynamicAssemblyLoader.Load(dir.FullName, true);
+            Dictionary<string, DA.DynamicAssembly> assemblies = DA.DynamicAssemblyLoader.Load(dir.FullName, true);
             foreach (string AssemblyName in assemblies.Keys)
             {
-                DynamicAssemblyBase Assembly = assemblies[AssemblyName];
+                DA.DynamicAssembly Assembly = assemblies[AssemblyName];
                 Dictionary<string, string> appSettings = Assembly.AppSettings;
                 foreach (string key in appSettings.Keys)
                 {
