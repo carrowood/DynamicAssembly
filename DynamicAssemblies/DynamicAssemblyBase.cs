@@ -20,7 +20,7 @@ namespace DynamicAssembly
             {
                 return _name;
             }
-            set
+            internal set
             {
                 if (_name == string.Empty)
                 {
