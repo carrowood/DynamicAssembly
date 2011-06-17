@@ -27,10 +27,11 @@ namespace DynamicAssembly
                 // load all DLL's that inherit Assembly into an arraylist
                 ArrayList foundAssemblyTypes = FindAssembliesInDirectory(assemblyPath, recursive);
 
-                foreach (DynamicAssembly Assembly in foundAssemblyTypes)
+                foreach (DynamicAssembly dynamicAssembly in foundAssemblyTypes)
                 {
-                    loadedAssemblies.Add(Assembly.Name, Assembly);
-                    _log.Info("Successfully loaded the \"" + Assembly.Name + "\" Assembly in assembly " + Assembly.GetType().AssemblyQualifiedName + ".");
+                    loadedAssemblies.Add(dynamicAssembly.Name, dynamicAssembly);
+                    _log.Info("Successfully loaded the \"" + dynamicAssembly.Name + "\" Assembly in assembly " + dynamicAssembly.GetType().AssemblyQualifiedName + ".");
+                    dynamicAssembly.Init();
                 }
             }
             return loadedAssemblies;
@@ -66,15 +67,16 @@ namespace DynamicAssembly
             {
                 int count = 0;
                 Assembly asm = System.Reflection.Assembly.LoadFrom(path);
-                bool foundAssembly = false;
+                bool foundDynamicAssemblyBaseClass = false;
 
                 foreach (Type typeInAssembly in asm.GetTypes())
                 {                        
                         if (typeInAssembly.BaseType.Equals(typeof(DynamicAssembly)))
                         {
-                            if (!foundAssembly)
+
+                            if (!foundDynamicAssemblyBaseClass)
                             {
-                                foundAssembly = true;
+                                foundDynamicAssemblyBaseClass = true;
                                 DynamicAssembly dynamicAssembly = (DynamicAssembly)Activator.CreateInstance(typeInAssembly);
 
                                 // Now, let's make sure they have the DynamicAssemblyAttribute 
@@ -89,6 +91,7 @@ namespace DynamicAssembly
                                     DynamicAssemblyAttribute processAttributes = info.GetCustomAttributes(true).GetValue(i) as DynamicAssemblyAttribute;
                                     if (processAttributes != null)
                                     {
+                                        _log.Debug("Found Dynamic Assembly at " + asm.Location);
                                         dynamicAssembly.Name = processAttributes.AssemblyName;
                                         dynamicAssembly.Assembly = asm;
                                         Assemblies.Add(dynamicAssembly);
@@ -114,7 +117,6 @@ namespace DynamicAssembly
                         }
                     
                 }
-                _log.Debug("Found Dynamic Assembly at " + asm.Location);
             }
              catch (Exception e)
             {

@@ -56,7 +56,7 @@ namespace DynamicAssembly
             }
         }
 
-        private void Init()
+        internal void Init()
         {
             string configPath = this.Assembly.Location + ".config";
             _appSettings = AppSettingsManager.Load(configPath);

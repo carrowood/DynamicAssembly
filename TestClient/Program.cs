@@ -33,11 +33,13 @@ namespace TestClient
             {
                 DA.DynamicAssembly Assembly = assemblies[AssemblyName];
                 Dictionary<string, string> appSettings = Assembly.AppSettings;
+                _log.Info(Environment.NewLine);
                 foreach (string key in appSettings.Keys)
                 {
                     string value = appSettings[key];
-                    _log.Info("Found appSetting \"" + key + "\" with value \"" + value + "\" in Assembly \"" + Assembly.Name + "\"");
+                    _log.Debug("Found appSetting \"" + key + "\" with value \"" + value + "\" in Assembly \"" + Assembly.Name + "\"");
                 }
+                _log.Info(Environment.NewLine);
             }
         }
     }
