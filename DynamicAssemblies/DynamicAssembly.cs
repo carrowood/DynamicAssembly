@@ -59,8 +59,15 @@ namespace DynamicAssembly
         internal void Init()
         {
             string configPath = this.Assembly.Location + ".config";
-            _appSettings = AppSettingsManager.Load(configPath);
+            try
+            {
+                _appSettings = AppSettingsManager.Load(configPath);
+                _initialized = true;
+            }
+            catch (Exception ex)
+            {
+                _log.Error("An exception occurred while loading the configuration from " + configPath, ex);
+            }
         }
     }
 }
-  
