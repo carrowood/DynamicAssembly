@@ -36,7 +36,7 @@ namespace DynamicAssembly
 
                 if (loadedAssemblies.Count > 0)
                 {
-                    _log.Info("Successfully loaded " + loadedAssemblies.Count + "\" Dynamic Assemblies");
+                    _log.Info("Successfully loaded " + loadedAssemblies.Count + " Dynamic Assemblies");
                 }
                 else
                 {
