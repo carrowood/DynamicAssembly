@@ -6,7 +6,6 @@ using DA=DynamicAssembly;
 
 namespace TestAssemblies.TestAssemblyBravo
 {
-    [DA.DynamicAssemblyAttribute("TestAssemblyBravo1")]
     public class TestAssemblyBravo1 : DA.DynamicAssembly
     {
     }

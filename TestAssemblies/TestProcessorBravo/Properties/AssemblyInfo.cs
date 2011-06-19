@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using DA = DynamicAssembly;
 
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
@@ -34,3 +35,8 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
+
+//You shold really never have more than one of these per assembly.  I have more here for "dirty" testing.
+[assembly: DA.DynamicAssemblyAttribute("TestAssemblyBravo1")]
+[assembly: DA.DynamicAssemblyAttribute("TestAssemblyBravo2")]
+[assembly: DA.DynamicAssemblyAttribute("TestAssemblyBravo3")]

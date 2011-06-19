@@ -81,11 +81,11 @@ namespace DynamicAssembly
             try
             {
                 Assembly asm = System.Reflection.Assembly.LoadFrom(path);
-                DynamicAssemblyAttribute processAttributes = GetDynamicAssemblyAttribute(asm);
+                DynamicAssemblyAttribute processAttributes = FindCustomAttribute(asm, typeof(DynamicAssemblyAttribute)) as DynamicAssemblyAttribute;
                 if (processAttributes != null)
                 {
                     _log.Debug("Found DynamicAssemblyAttribute in:  " + path);
-                    DynamicAssembly dynamicAssembly = FindDynamicAssemblyType(asm);
+                    DynamicAssembly dynamicAssembly = FindTypeInAssembly(asm, typeof(DynamicAssembly)) as DynamicAssembly;
                     if (dynamicAssembly != null)
                     {
                         dynamicAssembly.Name = processAttributes.AssemblyName;
@@ -102,79 +102,77 @@ namespace DynamicAssembly
                     _log.Debug("Skipping; Not a Dynamic Assembly (Missing DynamicAssemblyAttribute):  " + path);
                 }
             }
-            catch (Exception e)
+            catch (ReflectionTypeLoadException ex)
             {
-                if (e.GetType() == typeof(ReflectionTypeLoadException))
+                Exception[] loadExceptions = ex.LoaderExceptions;
+                foreach (Exception loadException in loadExceptions)
                 {
-                    ReflectionTypeLoadException rtle = e as ReflectionTypeLoadException;
-                    Exception[] loadExceptions = rtle.LoaderExceptions;
-                    foreach (Exception loadException in loadExceptions)
+                    if (loadException != null)
                     {
-                        if (loadException != null)
-                        {
-                            _log.Error("ReflectionTypeLoadException: Error in trying to load Dynamic Assembly from " + path, loadException);
-                        }
+                        _log.Error("ReflectionTypeLoadException: Error in trying to load Dynamic Assembly from " + path, loadException);
                     }
-                }
-                else
-                {
-                    _log.Error("Error in trying to load Dynamic Assembly from " + path, e);
                 }
             }
+            catch (Exception e)
+            {
+                _log.Error("Error in trying to load Dynamic Assembly from " + path, e);
+            }
         }
-        private static DynamicAssembly FindDynamicAssemblyType(Assembly assembly)
+
+        public static object FindTypeInAssembly(Assembly assembly, Type typeToFind)
         {
-            DynamicAssembly dynamicAssembly = null;
+            object o = null;
+
             foreach (Type type in assembly.GetTypes())
             {
-                if (dynamicAssembly == null)
+                if (o == null)
                 {
-                    if (ContainsDynamicAssemblyTypeRecursively(type))
+                    if (ContainsTypeRecursively(type, typeToFind))
                     {
-                        dynamicAssembly = (DynamicAssembly)Activator.CreateInstance(type);
-                        _log.Debug("Found DynamicAssembly type defined in in " + assembly.Location);
+                        o = Activator.CreateInstance(type);
+                        _log.Debug("Found " + typeToFind.Name + " type defined in in " + assembly.Location);
                     }
                 }
-                else if (ContainsDynamicAssemblyTypeRecursively(type))
+                else if (ContainsTypeRecursively(type, typeToFind))
                 {
                     //Because:
                     //1) How does the config file work?  We would need an appsettings section for each Assembly?
                     //2) It defeats the purpose. 
                     //Also, the loading order appears non-deterministic sowe don't know if the correct one was found.
-                    _log.Warn("Multiple types deriving from DynamicAssembly were found in this assembly.  This is not supported.  Only one has been loaded from asm: " + assembly.Location + ".  Please notify the development team.");
+                    _log.Warn("Multiple types deriving from " + typeToFind.Name + " were found in this assembly.  This is not supported.  Only one has been loaded from asm: " + assembly.Location + ".  Please notify the development team.");
                 }
             }
-            return dynamicAssembly;
+            return o;
         }
 
-        private static bool ContainsDynamicAssemblyTypeRecursively(Type type)
+        private static bool ContainsTypeRecursively(Type typeToSearch, Type typeToFind)
         {
-            if (type.BaseType.Equals(typeof(DynamicAssembly)))
+            if (typeToSearch.BaseType.Equals(typeToFind))
             {
                 return true;
             }
             else
             {
-                if (type.BaseType != null)
+                if (typeToSearch.BaseType != null)
                 {
-                    return ContainsDynamicAssemblyTypeRecursively(type.BaseType);  //recursion
+                    return ContainsTypeRecursively(typeToSearch.BaseType, typeToFind);  //recursion
                 }
             }
             return false;
         }
 
-        private static DynamicAssemblyAttribute GetDynamicAssemblyAttribute(Assembly asm)
+        public static object FindCustomAttribute(Assembly asm, Type customAttributeType)
         {
-            object[] dynamicAssemblyAttributes = asm.GetCustomAttributes(typeof(DynamicAssemblyAttribute), true);
+            object[] dynamicAssemblyAttributes = asm.GetCustomAttributes(customAttributeType, true);
 
             if (dynamicAssemblyAttributes.Length > 1)
             {
-                _log.Warn("Found more than 1 DynamicAssemblyAttribute in: " + asm.Location + ".  Each Dynamic Assembly should have only one or the results may be unpredictable.");
-                return dynamicAssemblyAttributes[0] as DynamicAssemblyAttribute;
+                _log.Warn("Found more than 1 " + customAttributeType.Name + " in: " + asm.Location + ".  Each Assembly should have only one or the results may be unpredictable.");
+                return dynamicAssemblyAttributes[0];
             }
             else if (dynamicAssemblyAttributes.Length == 1)
             {
-                return dynamicAssemblyAttributes[0] as DynamicAssemblyAttribute;
+                return dynamicAssemblyAttributes[0];
             }
             return null;
         }
