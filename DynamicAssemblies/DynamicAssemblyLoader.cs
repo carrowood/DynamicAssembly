@@ -81,14 +81,14 @@ namespace DynamicAssembly
             try
             {
                 Assembly asm = System.Reflection.Assembly.LoadFrom(path);
-                DynamicAssemblyAttribute processAttributes = FindCustomAttribute(asm, typeof(DynamicAssemblyAttribute)) as DynamicAssemblyAttribute;
-                if (processAttributes != null)
+                DynamicAssemblyAttribute attribute = FindCustomAttribute(asm, typeof(DynamicAssemblyAttribute)) as DynamicAssemblyAttribute;
+                if (attribute != null)
                 {
                     _log.Debug("Found DynamicAssemblyAttribute in:  " + path);
                     DynamicAssembly dynamicAssembly = FindTypeInAssembly(asm, typeof(DynamicAssembly)) as DynamicAssembly;
                     if (dynamicAssembly != null)
                     {
-                        dynamicAssembly.Name = processAttributes.AssemblyName;
+                        dynamicAssembly.Name = attribute.AssemblyName;
                         dynamicAssembly.Assembly = asm;
                         assemblies.Add(dynamicAssembly);
                     }
