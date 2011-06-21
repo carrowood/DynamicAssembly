@@ -147,7 +147,7 @@ namespace DynamicAssembly
 
         private static bool ContainsTypeRecursively(Type typeToSearch, Type typeToFind)
         {
-            if (typeToSearch.BaseType.Equals(typeToFind))
+            if (typeToSearch.BaseType!=null && typeToSearch.BaseType.Equals(typeToFind))
             {
                 return true;
             }
