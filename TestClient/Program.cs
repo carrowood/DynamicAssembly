@@ -28,16 +28,15 @@ namespace TestClient
 
         private static void LoadAssemblies(DirectoryInfo dir)
         {
-            Dictionary<string, DA.DynamicAssembly> assemblies = DA.DynamicAssemblyLoader.Load(dir.FullName, true);
-            foreach (string AssemblyName in assemblies.Keys)
+            List<DA.DynamicAssembly> assemblies = DA.DynamicAssemblyLoader.Load(dir.FullName, true);
+            foreach (DA.DynamicAssembly assembly in assemblies)
             {
-                DA.DynamicAssembly Assembly = assemblies[AssemblyName];
-                Dictionary<string, string> appSettings = Assembly.AppSettings;
+                Dictionary<string, string> appSettings = assembly.AppSettings;
                 _log.Info(Environment.NewLine);
                 foreach (string key in appSettings.Keys)
                 {
                     string value = appSettings[key];
-                    _log.Debug("Found appSetting \"" + key + "\" with value \"" + value + "\" in Assembly \"" + Assembly.Name + "\"");
+                    _log.Debug("Found appSetting \"" + key + "\" with value \"" + value + "\" in Assembly \"" + assembly.Name + "\"");
                 }
                 _log.Info(Environment.NewLine);
             }
