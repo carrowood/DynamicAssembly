@@ -119,13 +119,49 @@ namespace DynamicAssembly
             }
         }
 
+        public static bool ContainsInterface(Assembly assembly, string interfaceName)
+        {
+            foreach (Type type in assembly.GetTypes())
+            {
+                if (ContainsInterface(type, interfaceName))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static bool ContainsInterface(Type typeToSearch, string interfaceName)
+        {
+            //is the type passed in the Interface we are looking for?
+            if (typeToSearch.FullName.ToUpper() == interfaceName.ToUpper())
+            {
+                return true;
+            }
+            //no, so lets get all interfaces that it contains
+            foreach (var type in typeToSearch.GetInterfaces())
+            {
+                //is this the Interface we are looking for?
+                if (type.FullName.ToUpper() == interfaceName.ToUpper())
+                {
+                    return true;
+                }
+                //if not, then does it contain the Interface we are looking for?
+                else if (type.GetInterface(interfaceName, true) != null)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static object FindTypeInAssembly(Assembly assembly, Type typeToFind)
         {
             object o = null;
 
             foreach (Type type in assembly.GetTypes())
             {
-                if (o == null)
+                if (o == null) //meaning we haven't fount it yet
                 {
                     if (ContainsTypeRecursively(type, typeToFind))
                     {
