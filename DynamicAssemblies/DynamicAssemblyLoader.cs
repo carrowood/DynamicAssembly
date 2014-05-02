@@ -80,7 +80,18 @@ namespace DynamicAssembly
         {
             try
             {
-                Assembly asm = System.Reflection.Assembly.LoadFrom(path);
+                //http://blogs.msdn.com/b/suzcook/archive/2003/05/29/57143.aspx
+
+                //Throws exception loading second version
+                //AssemblyName an = AssemblyName.GetAssemblyName(path);
+                //Assembly asm = System.Reflection.Assembly.Load(an);
+
+                //silently uses the identity already loaded in the case of multiple versions
+                //Assembly asm = System.Reflection.Assembly.LoadFrom(path); 
+
+                Assembly asm = System.Reflection.Assembly.LoadFile(path);
+
+
                 DynamicAssemblyAttribute attribute = FindCustomAttribute(asm, typeof(DynamicAssemblyAttribute)) as DynamicAssemblyAttribute;
                 if (attribute != null)
                 {
